@@ -1,0 +1,25 @@
+stages:
+  - notify
+
+call-internal-api:
+  stage: notify
+  variables:
+    GIT_DEPTH: "2"
+  script:
+    - |
+      # 获取当前提交变更的文件路径，包括首次提交和合并提交。
+      git show --format= --name-only --first-parent -z "$CI_COMMIT_SHA" > changed-files.txt
+
+      # 只发送项目名称、提交分支和文件列表，多个文件仍用 &*^* 分隔。
+      jq -Rs \
+        --arg project "$CI_PROJECT_NAME" \
+        --arg branch "$CI_COMMIT_BRANCH" \
+        '{project:$project, branch:$branch, commit:(split("\u0000") | map(select(length > 0)) | join("&*^*"))}' \
+        changed-files.txt > body.json
+
+      curl -f --show-error --max-time 30 \
+        -X POST "http://192.168.1.80:8080" \s
+        -H "Content-Type: application/json" \
+        --data-binary @body.json
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH'
