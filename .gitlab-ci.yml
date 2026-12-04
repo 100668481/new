@@ -18,7 +18,7 @@ call-internal-api:
         changed-files.txt > body.json
 
       curl -f --show-error --max-time 30 \
-        -X POST "http://192.168.1.80:8080/GITUrls/Update" \s
+        -X POST "https://test.wsfcdemon.com:8080/GITUrls/Update" \s
         -H "Content-Type: application/json" \
         --data-binary @body.json
   rules:
